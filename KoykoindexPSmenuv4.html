@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KoyKo Emulator — Beta 1.0</title>
+<meta name="description" content="KoyKo Emulator adalah proyek emulator Android independen dari TT (@rejakucing). Saat ini di tahap BETA 1.0. Unduh gratis di koykoemulator.com.">
+<meta name="theme-color" content="#06122b">
+<meta property="og:title" content="KoyKo Emulator — Beta 1.0">
+<meta property="og:description" content="Proyek emulator Android independen. Tahap BETA 1.0. Unduh gratis.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://koykoemulator.com/">
+<link rel="canonical" href="https://koykoemulator.com/">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#06122b;
+  --bg2:#0a1c42;
+  --panel:#0d2250;
+  --line:#1b3a7a;
+  --text:#e8f0ff;
+  --muted:#93a8d4;
+  --blue:#2f7bff;
+  --cyan:#4fd1ff;
+  --ok:#3ddc97;
+  --warn:#ffc857;
+  --display:"Bricolage Grotesque","Segoe UI",system-ui,sans-serif;
+  --body:"DM Sans","Segoe UI",system-ui,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{font-family:var(--body);background:var(--bg);color:var(--text);line-height:1.6;font-size:17px;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--cyan);outline-offset:3px;border-radius:6px}
+.wrap{max-width:1080px;margin:0 auto;padding:0 22px}
+.sr{position:absolute;left:-9999px}
+
+/* nav */
+header{position:sticky;top:0;z-index:20;background:rgba(6,18,43,.85);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.nav{display:flex;align-items:center;justify-content:space-between;height:60px}
+.brand{font-family:var(--display);font-weight:800;font-size:1.2rem;text-decoration:none;display:flex;align-items:center;gap:10px}
+.brand i{width:28px;height:28px;border-radius:8px;background:linear-gradient(135deg,var(--blue),var(--cyan));display:grid;place-items:center;font-style:normal;color:#04112b;font-size:1rem}
+nav ul{display:flex;gap:22px;list-style:none}
+nav a{text-decoration:none;color:var(--muted);font-size:.95rem;font-weight:500}
+nav a:hover{color:var(--text)}
+@media(max-width:700px){nav ul li:not(:last-child){display:none}}
+
+/* hero */
+.hero{position:relative;overflow:hidden;padding:84px 0 96px;background:
+  radial-gradient(900px 420px at 80% -10%,rgba(47,123,255,.35),transparent 60%),
+  radial-gradient(600px 400px at 0% 30%,rgba(79,209,255,.12),transparent 60%),var(--bg)}
+.hero::before{content:"";position:absolute;inset:0;background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:44px 44px;opacity:.22;mask-image:linear-gradient(to bottom,#000 10%,transparent 85%)}
+.hero .wrap{position:relative;display:grid;grid-template-columns:1.15fr .85fr;gap:48px;align-items:center}
+.pill{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);background:rgba(13,34,80,.7);padding:6px 14px;border-radius:99px;font-size:.88rem;color:var(--cyan);font-weight:500}
+.pill b{width:8px;height:8px;border-radius:50%;background:var(--warn);box-shadow:0 0 0 4px rgba(255,200,87,.18)}
+h1{font-family:var(--display);font-weight:800;font-size:clamp(2.8rem,7.4vw,5.4rem);line-height:.98;letter-spacing:-.03em;margin:20px 0 18px}
+h1 span{display:block;background:linear-gradient(90deg,var(--blue),var(--cyan));-webkit-background-clip:text;background-clip:text;color:transparent}
+.lead{color:var(--muted);max-width:46ch;font-size:1.12rem}
+.cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:30px}
+.btn{font-family:var(--body);font-weight:700;font-size:1rem;border:0;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:8px;padding:14px 24px;border-radius:12px;transition:transform .15s,box-shadow .15s,background .15s}
+.btn.main{background:linear-gradient(135deg,var(--blue),#1d5fe0);color:#fff;box-shadow:0 10px 30px -8px rgba(47,123,255,.7)}
+.btn.main:hover{transform:translateY(-2px);box-shadow:0 14px 34px -8px rgba(47,123,255,.9)}
+.btn.ghost{background:transparent;color:var(--text);border:1px solid var(--line)}
+.btn.ghost:hover{background:var(--panel)}
+
+/* phone mock */
+.phone{justify-self:center;width:min(260px,70vw);aspect-ratio:9/18;border-radius:34px;border:2px solid var(--line);background:linear-gradient(180deg,var(--bg2),#071634);padding:14px;box-shadow:0 40px 80px -30px rgba(47,123,255,.6),inset 0 0 0 6px #07142e;position:relative;animation:float 6s ease-in-out infinite}
+.screen{height:100%;border-radius:22px;background:radial-gradient(circle at 50% 30%,rgba(79,209,255,.25),transparent 55%),#081a3d;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;border:1px solid var(--line)}
+.screen .logo{width:76px;height:76px;border-radius:22px;background:linear-gradient(135deg,var(--blue),var(--cyan));display:grid;place-items:center;font-family:var(--display);font-weight:800;font-size:2.4rem;color:#04112b}
+.screen strong{font-family:var(--display);font-size:1.3rem}
+.screen small{color:var(--muted)}
+.bar{width:60%;height:6px;border-radius:9px;background:var(--line);overflow:hidden}
+.bar::after{content:"";display:block;height:100%;width:40%;background:var(--cyan);border-radius:9px;animation:load 2.4s ease-in-out infinite}
+@keyframes load{0%{transform:translateX(-100%)}100%{transform:translateX(260%)}}
+@keyframes float{50%{transform:translateY(-10px)}}
+@media(max-width:820px){.hero .wrap{grid-template-columns:1fr}.phone{order:-1;width:180px}}
+
+/* sections */
+section{padding:84px 0}
+section.alt{background:var(--bg2);border-block:1px solid var(--line)}
+h2{font-family:var(--display);font-weight:800;font-size:clamp(1.9rem,4.4vw,2.9rem);line-height:1.05;letter-spacing:-.02em;margin-bottom:16px}
+.sub{color:var(--muted);max-width:60ch}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:start}
+@media(max-width:820px){.two{grid-template-columns:1fr}}
+.two p+p{margin-top:14px;color:var(--muted)}
+.two p:first-of-type{color:var(--text)}
+
+/* status */
+.status{margin-top:36px;display:grid;gap:12px}
+.row{display:flex;align-items:center;gap:14px;padding:16px 18px;border:1px solid var(--line);background:var(--panel);border-radius:14px}
+.dot{flex:none;width:12px;height:12px;border-radius:50%}
+.dot.ok{background:var(--ok);box-shadow:0 0 0 4px rgba(61,220,151,.15)}
+.dot.wip{background:var(--warn);box-shadow:0 0 0 4px rgba(255,200,87,.15)}
+.row b{font-weight:700}
+.row span{margin-left:auto;color:var(--muted);font-size:.92rem;text-align:right}
+
+/* download */
+.dl{margin-top:34px;border:1px solid var(--blue);border-radius:22px;background:linear-gradient(160deg,var(--panel),#091a40);padding:32px;display:grid;grid-template-columns:1.2fr .8fr;gap:32px;box-shadow:0 30px 70px -40px rgba(47,123,255,.8)}
+@media(max-width:820px){.dl{grid-template-columns:1fr;padding:24px}}
+.dl h3{font-family:var(--display);font-size:1.7rem;line-height:1.1;margin-bottom:10px}
+.dl p{color:var(--muted)}
+.specs{list-style:none;display:grid;gap:10px;font-size:.95rem}
+.specs li{display:flex;justify-content:space-between;gap:12px;padding-bottom:10px;border-bottom:1px dashed var(--line)}
+.specs li span{color:var(--muted)}
+.specs li b{text-align:right;font-weight:500}
+.hash{margin-top:18px;font-size:.82rem;color:var(--muted);word-break:break-all}
+.hash code{display:block;margin-top:4px;padding:10px 12px;border-radius:10px;background:#061534;border:1px solid var(--line);color:var(--cyan);font-size:.8rem;user-select:all}
+.dl .btn{margin-top:22px;width:100%;justify-content:center}
+
+/* install + faq */
+.steps{counter-reset:s;list-style:none;margin-top:30px;display:grid;gap:12px}
+.steps li{counter-increment:s;display:flex;gap:16px;align-items:flex-start;padding:16px 18px;border:1px solid var(--line);border-radius:14px;background:var(--panel)}
+.steps li::before{content:counter(s);flex:none;width:30px;height:30px;border-radius:50%;background:var(--blue);display:grid;place-items:center;font-weight:700;font-size:.95rem}
+details{border:1px solid var(--line);background:var(--panel);border-radius:14px;margin-top:12px;overflow:hidden}
+summary{cursor:pointer;padding:18px 20px;font-weight:700;list-style:none;display:flex;justify-content:space-between;gap:16px}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";color:var(--cyan);font-size:1.4rem;line-height:1;transition:transform .2s}
+details[open] summary::after{transform:rotate(45deg)}
+details p{padding:0 20px 18px;color:var(--muted)}
+
+/* dev */
+.dev{display:flex;flex-wrap:wrap;align-items:center;gap:22px;margin-top:30px;padding:26px;border:1px solid var(--line);border-radius:20px;background:var(--panel)}
+.avatar{width:68px;height:68px;border-radius:50%;background:linear-gradient(135deg,var(--blue),var(--cyan));display:grid;place-items:center;font-family:var(--display);font-weight:800;font-size:1.5rem;color:#04112b}
+.dev div p{color:var(--muted)}
+.dev .btn{margin-left:auto}
+@media(max-width:600px){.dev .btn{margin-left:0}}
+
+footer{padding:44px 0 60px;border-top:1px solid var(--line);color:var(--muted);font-size:.88rem}
+footer p+p{margin-top:10px}
+
+/* modal */
+dialog{margin:auto;border:1px solid var(--blue);border-radius:20px;background:var(--panel);color:var(--text);padding:30px;max-width:min(460px,92vw)}
+dialog::backdrop{background:rgba(2,8,22,.75);backdrop-filter:blur(4px)}
+dialog h3{font-family:var(--display);font-size:1.5rem;margin-bottom:10px}
+dialog p{color:var(--muted);font-size:.96rem}
+dialog p+p{margin-top:10px}
+dialog .actions{display:flex;gap:10px;margin-top:22px;flex-wrap:wrap}
+dialog .actions .btn{flex:1;justify-content:center}
+
+@media(prefers-reduced-motion:reduce){*{animation:none!important;scroll-behavior:auto!important;transition:none!important}}
+
+/* Koyko floating navigation + PS1 library */
+.ps1-section{padding:84px 0;background:linear-gradient(180deg,#081a3d,var(--bg))}
+.ps1-toolbar{display:grid;grid-template-columns:minmax(0,1fr) 190px;gap:12px;margin:26px 0}
+.ps1-toolbar input,.ps1-toolbar select{width:100%;min-width:0;padding:13px 15px;border:1px solid var(--line);border-radius:12px;background:#081a3d;color:var(--text);font:inherit}
+.ps1-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:16px}
+.ps1-card{overflow:hidden;border:1px solid var(--line);border-radius:15px;background:var(--panel);min-width:0}
+.ps1-card img{display:block;width:100%;aspect-ratio:3/4;object-fit:cover;background:#081a3d}
+.ps1-card-info{padding:12px}
+.ps1-card h3{font:700 1rem/1.3 var(--display);margin-bottom:7px}
+.ps1-card p{font-size:.82rem;color:var(--muted);overflow-wrap:anywhere}
+.ps1-card .ps1-download{display:block;margin-top:11px;padding:9px 10px;border-radius:9px;background:#173d82;text-align:center;text-decoration:none;font-weight:700;font-size:.86rem}
+.ps1-empty{padding:25px;border:1px dashed var(--line);border-radius:14px;color:var(--muted);text-align:center;grid-column:1/-1}
+.admin-panel{margin-top:26px;padding:22px;border:1px solid var(--blue);border-radius:18px;background:linear-gradient(160deg,var(--panel),#091a40)}
+.admin-panel h3{font:700 1.35rem var(--display);margin-bottom:8px}
+.admin-note{color:var(--warn);font-size:.88rem;margin:8px 0 18px}
+.admin-form{display:grid;grid-template-columns:1fr 1fr;gap:13px}
+.admin-form label{display:grid;gap:6px;color:var(--muted);font-size:.9rem}
+.admin-form select{width:100%;min-width:0;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:#081a3d;color:var(--text);font:inherit}
+.admin-form input{width:100%;min-width:0;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:#081a3d;color:var(--text);font:inherit}
+.admin-form .wide{grid-column:1/-1}
+.admin-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.admin-list{display:grid;gap:8px;margin-top:18px}
+.admin-item{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 12px;background:#081a3d;border:1px solid var(--line);border-radius:10px}
+.admin-item span{overflow-wrap:anywhere;font-size:.9rem}
+.admin-item button{border:1px solid #a64b62;background:#512238;color:#fff;padding:7px 10px;border-radius:8px}
+@media(max-width:600px){.admin-form{grid-template-columns:1fr}.admin-form .wide{grid-column:auto}}
+.ps1-disclaimer{margin-top:20px;padding:15px;border:1px solid var(--line);border-radius:12px;background:rgba(13,34,80,.55);color:var(--muted);font-size:.9rem}
+.koyko-fab-wrap{position:fixed;right:20px;bottom:22px;z-index:80;display:flex;flex-direction:column;align-items:flex-end;gap:12px}
+.koyko-fab{width:58px;height:58px;border:0;border-radius:50%;background:linear-gradient(135deg,var(--blue),var(--cyan));color:#04112b;font-size:1.5rem;font-weight:900;box-shadow:0 12px 30px #0008;cursor:pointer}
+.koyko-bubbles{display:flex;flex-direction:column;align-items:flex-end;gap:10px;pointer-events:none;opacity:0;transform:translateY(10px) scale(.96);transition:.2s}
+.koyko-fab-wrap.open .koyko-bubbles{pointer-events:auto;opacity:1;transform:none}
+.koyko-bubble{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:999px;padding:7px 14px 7px 7px;background:#0d2250;color:var(--text);font:700 .9rem var(--body);text-decoration:none;box-shadow:0 8px 24px #0006}
+.koyko-bubble-icon{display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:#173d82;color:var(--cyan);font-size:1.1rem}
+@media(max-width:560px){.ps1-toolbar{grid-template-columns:1fr}.ps1-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.koyko-fab-wrap{right:14px;bottom:15px}}
+
+
+/* ===== KoyKo 3D theme ===== */
+:root{--bg:#000;--bg2:rgba(5,14,34,.35);--panel:rgba(14,36,86,.30);--line:rgba(110,170,255,.30)}
+html,body{background:#000}
+#bubbleCanvas{position:fixed;inset:0;width:100vw;height:100vh;z-index:0;pointer-events:none}
+main,footer{position:relative;z-index:1}
+header{background:rgba(0,0,0,.55)}
+.hero,.ps1-section,section.alt{background:transparent!important}
+.hero::before{display:none}
+section.alt{border-block:1px solid rgba(110,170,255,.14)}
+h1{filter:drop-shadow(0 2px 0 #0b3fa6) drop-shadow(0 4px 0 #082f80) drop-shadow(0 6px 0 #061f5a) drop-shadow(0 22px 26px rgba(47,123,255,.55));transition:transform .2s ease-out;will-change:transform}
+.btn.main{box-shadow:0 6px 0 #0f3a94,0 16px 28px -8px rgba(47,123,255,.75)}
+.btn.main:hover{transform:translateY(-2px);box-shadow:0 8px 0 #0f3a94,0 20px 30px -8px rgba(47,123,255,.9)}
+.btn.main:active{transform:translateY(5px);box-shadow:0 1px 0 #0f3a94}
+.row,.dl,.steps li,details,.dev,.ps1-card,.admin-panel,.ps1-disclaimer,.card{
+  background:linear-gradient(145deg,rgba(70,130,255,.18),rgba(8,20,50,.38))!important;
+  -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
+  border-color:rgba(130,185,255,.32)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.2),inset 0 -1px 0 rgba(0,0,0,.4),0 22px 44px -26px rgba(47,123,255,.7)}
+.dl{border-color:rgba(47,123,255,.8)!important}
+.tilt{transition:transform .15s ease-out;transform-style:preserve-3d;will-change:transform}
+.phone{animation:spin3d 9s ease-in-out infinite!important;box-shadow:0 40px 90px -30px rgba(47,123,255,.8),inset 0 0 0 6px #040b1c,0 0 0 1px rgba(130,185,255,.4)}
+@keyframes spin3d{0%,100%{transform:perspective(900px) rotateY(-22deg) rotateX(5deg)}50%{transform:perspective(900px) rotateY(22deg) rotateX(-3deg) translateY(-10px)}}
+dialog{background:#050b1c!important}
+/* pemilih gelembung */
+.bubble-picker{position:fixed;left:14px;bottom:14px;z-index:60;font-size:.9rem}
+.bp-toggle{border:1px solid rgba(130,185,255,.45);background:rgba(8,20,50,.7);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);color:#e8f0ff;border-radius:99px;padding:10px 16px;font:700 .92rem var(--body);cursor:pointer;box-shadow:0 10px 26px -10px rgba(47,123,255,.8)}
+.bp-panel{display:none;margin-bottom:10px;padding:14px;border:1px solid rgba(130,185,255,.4);border-radius:18px;background:rgba(5,12,30,.8);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);width:min(270px,calc(100vw - 28px))}
+.bubble-picker.open .bp-panel{display:block}
+.bp-panel b{display:block;margin-bottom:8px;color:var(--muted);font-weight:500}
+.bp-opts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.bp-opts button{border:1px solid rgba(130,185,255,.35);background:rgba(20,50,120,.35);color:#e8f0ff;border-radius:10px;padding:9px 6px;font:500 .88rem var(--body);cursor:pointer}
+.bp-opts button.on{background:linear-gradient(135deg,#2f7bff,#4fd1ff);color:#02102a;font-weight:700;border-color:transparent}
+.bp-panel label{display:block;margin-top:12px;color:var(--muted)}
+.bp-panel input[type=range]{width:100%;margin-top:6px;accent-color:#4fd1ff}
+@media(max-width:560px){.bubble-picker{bottom:78px}}
+@media(prefers-reduced-motion:reduce){.phone{animation:none!important}}
+</style>
+</head>
+<body>
+<canvas id="bubbleCanvas" aria-hidden="true"></canvas>
+<a class="sr" href="#main">Lewati ke konten</a>
+
+<header>
+  <div class="wrap nav">
+    <a class="brand" href="#home"><i>K</i> KoyKo Emulator</a>
+    <nav aria-label="Menu utama">
+      <ul>
+        <li><a href="#tentang">Tentang</a></li>
+        <li><a href="#status">Status</a></li>
+        <li><a href="#faq">FAQ</a></li>
+        <li><a href="#ps1-games">Game PS1</a></li>
+        <li><a href="#unduh">Unduh</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+<section class="hero" id="home">
+  <div class="wrap">
+    <div>
+      <span class="pill"><b></b> Tahap BETA 1.0</span>
+      <h1>KoyKo <span>Emulator</span></h1>
+      <p class="lead">Proyek emulator independen yang dikembangkan satu orang dan dibuka untuk dicoba semua orang. Masih tahap awal, dan kamu bisa ikut menguji dari sekarang.</p>
+      <div class="cta">
+        <a class="btn main" href="#unduh">Unduh APK</a>
+        <a class="btn ghost" href="#tentang">Kenali proyeknya</a>
+      </div>
+    </div>
+    <div class="phone" aria-hidden="true">
+      <div class="screen">
+        <div class="logo">K</div>
+        <strong>KoyKo Emulator</strong>
+        <small>Beta 1.0</small>
+        <div class="bar"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="tentang">
+  <div class="wrap two">
+    <div>
+      <h2>Proyek pribadi, bukan perusahaan.</h2>
+    </div>
+    <div>
+      <p>KoyKo Emulator adalah aplikasi Android buatan TT (@rejakucing). Proyek ini dikerjakan sendiri, sambil belajar, mencoba, dan memperbaiki.</p>
+      <p>Versi yang tersedia sekarang adalah BETA 1.0. Artinya aplikasi sudah bisa dipasang dan dicoba, tetapi belum final. Beberapa bagian mungkin belum stabil, dan perubahan akan terus datang lewat pembaruan.</p>
+      <p>Website ini dipakai untuk membagikan aplikasi, mencatat perkembangannya, dan menjadi tempat kamu menghubungi developer.</p>
+    </div>
+  </div>
+</section>
+
+<section class="alt" id="status">
+  <div class="wrap">
+    <h2>Perkembangan proyek</h2>
+    <p class="sub">Status ditulis apa adanya. Yang masih diuji tidak ditampilkan seolah-olah sudah selesai.</p>
+    <div class="status">
+      <div class="row"><i class="dot ok"></i><b>Aplikasi KoyKo Emulator (APK)</b><span>Tersedia untuk diunduh</span></div>
+      <div class="row"><i class="dot ok"></i><b>Website resmi koykoemulator.com</b><span>Online</span></div>
+      <div class="row"><i class="dot wip"></i><b>Rilis BETA 1.0</b><span>Dalam pengujian</span></div>
+      <div class="row"><i class="dot wip"></i><b>Stabilitas &amp; perbaikan bug</b><span>Terus dikerjakan</span></div>
+    </div>
+  </div>
+</section>
+
+<section id="unduh">
+  <div class="wrap">
+    <h2>Unduh KoyKo Emulator</h2>
+    <p class="sub">Gratis. Tidak perlu akun dan tidak ada langganan.</p>
+
+    <div class="dl">
+      <div>
+        <h3>KoyKo Emulator V3<br>BETA 1.0</h3>
+        <p>File APK untuk Android. Unduh hanya dari website resmi ini, lalu cocokkan checksum di bawah jika ingin memastikan file tidak berubah.</p>
+        <button class="btn main" id="openDl" type="button">Unduh APK (11 MB)</button>
+        <div class="hash">SHA-256
+          <code>e570b2d8c35aa051dc17ec7ddb987e09470dbb21919d8cfab0b491a63c426732</code>
+        </div>
+      </div>
+      <ul class="specs">
+        <li><span>Nama file</span><b>KoykoEmulatorV3.apk</b></li>
+        <li><span>Tahap</span><b>BETA 1.0</b></li>
+        <li><span>Ukuran</span><b>±11 MB</b></li>
+        <li><span>Platform</span><b>Android</b></li>
+        <li><span>Arsitektur</span><b>arm64-v8a, armeabi-v7a</b></li>
+        <li><span>Harga</span><b>Gratis</b></li>
+      </ul>
+    </div>
+
+    <ol class="steps" aria-label="Cara memasang">
+      <li><div><b>Unduh file APK</b><br><span style="color:var(--muted)">Tekan tombol unduh di atas, lalu tunggu sampai selesai.</span></div></li>
+      <li><div><b>Izinkan pemasangan dari sumber lain</b><br><span style="color:var(--muted)">Android akan meminta izin saat kamu membuka file APK. Aktifkan untuk browser atau file manager yang kamu pakai.</span></div></li>
+      <li><div><b>Pasang dan buka aplikasi</b><br><span style="color:var(--muted)">Buka file APK, tekan Pasang, lalu jalankan KoyKo Emulator.</span></div></li>
+    </ol>
+  </div>
+</section>
+
+<section class="alt" id="faq">
+  <div class="wrap">
+    <h2>Pertanyaan yang sering muncul</h2>
+    <details>
+      <summary>Apa arti tahap BETA 1.0?</summary>
+      <p>Aplikasi sudah bisa dipakai tetapi masih dalam pengujian. Kamu mungkin menemukan bug atau fitur yang belum lengkap. Laporan dari pengguna sangat membantu perbaikan berikutnya.</p>
+    </details>
+    <details>
+      <summary>Apakah aplikasi ini aman?</summary>
+      <p>Aplikasi tidak dimaksudkan membawa virus atau malware. Meski begitu, tidak ada software yang bisa dijamin bebas risiko tanpa pengujian independen. Unduh hanya dari koykoemulator.com, bandingkan checksum SHA-256, dan pindai APK dengan aplikasi keamanan yang kamu percaya sebelum memasang.</p>
+    </details>
+    <details>
+      <summary>Apakah gratis?</summary>
+      <p>Ya. KoyKo Emulator gratis diunduh dan dipakai, tanpa pembayaran dan tanpa langganan.</p>
+    </details>
+    <details>
+      <summary>Aplikasi gagal terpasang atau tidak bisa dibuka. Bagaimana?</summary>
+      <p>Pastikan izin pemasangan dari sumber lain sudah aktif, ruang penyimpanan cukup, dan unduhan tidak terputus (cek ukuran file dan checksum). Kalau masalah tetap ada, hubungi developer dan sebutkan tipe HP serta versi Android kamu.</p>
+    </details>
+    <details>
+      <summary>Ke mana saya melapor bug atau memberi saran?</summary>
+      <p>Hubungi developer lewat TikTok @rejakucing.</p>
+    </details>
+  </div>
+</section>
+
+
+<section class="ps1-section" id="ps1-games">
+  <div class="wrap">
+    <h2>PS1 Game Library</h2>
+    <p class="sub">Katalog game PlayStation 1. Gunakan pencarian untuk menemukan judul dalam koleksi yang tersedia.</p>
+    <div class="ps1-toolbar">
+      <input id="ps1Search" type="search" placeholder="Cari nama game..." aria-label="Cari game PS1">
+      <select id="ps1Sort" aria-label="Urutkan game">
+        <option value="name">Nama A–Z</option>
+        <option value="size">Ukuran file</option>
+      </select>
+    </div>
+    <div class="ps1-grid" id="ps1Grid" aria-live="polite"></div>
+    <details class="admin-panel" id="admin-upload">
+      <summary>Admin Upload Game</summary>
+      <div>
+        <h3>Tambah game ke katalog</h3>
+        <p class="sub">Isi nama game, pilih gambar cover, lalu pilih file game yang boleh kamu distribusikan.</p>
+        <p class="admin-note">Mode demo: data dan file hanya tersimpan di browser/perangkat ini. Belum tampil untuk pengunjung lain.</p>
+        <form id="ps1AdminForm" class="admin-form">
+          <label>Nama game<input id="adminGameName" type="text" placeholder="Contoh: Homebrew Adventure" required maxlength="100"></label>
+          <label>Gambar cover<input id="adminGameCover" type="file" accept="image/*" required></label>
+          <label class="wide">File game PS1<input id="adminGameFile" type="file" accept=".bin,.cue,.iso,.chd,.pbp,.img,.cso,.7z,.zip" required></label>
+          <label>Ukuran file (otomatis)<input id="adminGameSize" type="text" readonly placeholder="Pilih file game dahulu"></label>
+          <label>Nama file<input id="adminGameFilename" type="text" readonly placeholder="Nama file asli"></label>
+          <label>Jalan di konsol<select id="adminGameConsole" required><option value="PS1">PS1</option><option value="PS2">PS2</option><option value="PSP">PSP</option><option value="PS3">PS3</option></select></label>
+          <div class="wide admin-actions"><button class="btn main" type="submit">Simpan Game</button><button class="btn ghost" type="reset">Kosongkan</button></div>
+        </form>
+        <div id="ps1AdminList" class="admin-list" aria-live="polite"></div>
+      </div>
+    </details>
+    <div class="ps1-disclaimer">
+      <b>Catatan:</b> Katalog ini hanya dapat memuat file game yang memang boleh didistribusikan, seperti homebrew, domain publik, atau game dengan izin resmi. Tautan dan file dari situs pihak ketiga tidak otomatis legal hanya karena tersedia untuk diunduh. Belum ada file game yang disertakan dalam website ini.
+    </div>
+  </div>
+</section>
+
+<div class="koyko-fab-wrap" id="koykoFabWrap">
+  <div class="koyko-bubbles" id="koykoBubbles" aria-hidden="true">
+    <a class="koyko-bubble" href="#home"><span class="koyko-bubble-icon">⌂</span>Menu Utama</a>
+    <a class="koyko-bubble" href="#ps1-games"><span class="koyko-bubble-icon">🎮</span>Game PS1</a>
+    <a class="koyko-bubble" href="#admin-upload"><span class="koyko-bubble-icon">＋</span>Admin Upload</a>
+  </div>
+  <button class="koyko-fab" id="koykoFab" type="button" aria-label="Buka menu" aria-expanded="false">＋</button>
+</div>
+
+<section id="developer">
+  <div class="wrap">
+    <h2>Developer</h2>
+    <div class="dev">
+      <div class="avatar" aria-hidden="true">TT</div>
+      <div>
+        <b style="font-size:1.2rem">TT</b>
+        <p>Developer independen KoyKo Emulator · @rejakucing</p>
+      </div>
+      <a class="btn ghost" href="https://www.tiktok.com/@rejakucing" target="_blank" rel="noopener">Hubungi di TikTok</a>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p><b>KoyKo Emulator</b> · koykoemulator.com · Proyek independen oleh TT (@rejakucing).</p>
+    <p>KoyKo Emulator adalah proyek tahap BETA dan disediakan apa adanya, tanpa jaminan. Semua merek dagang, nama, dan hak cipta milik pemiliknya masing-masing. Situs ini tidak berafiliasi dengan, atau disponsori oleh, pihak ketiga mana pun.</p>
+    <p>© 2026 KoyKo Emulator.</p>
+  </div>
+</footer>
+
+<dialog id="dlg" aria-labelledby="dlgTitle">
+  <h3 id="dlgTitle">Unduh KoyKo Emulator V3</h3>
+  <p>File ini adalah versi BETA 1.0 dan masih dalam pengujian. Ukuran sekitar 11 MB.</p>
+  <p>Setelah selesai diunduh, kamu perlu mengizinkan pemasangan dari sumber lain di pengaturan Android.</p>
+  <div class="actions">
+    <a class="btn main" id="goDl" href="KoykoEmulatorV3.apk" download>Mulai unduh</a>
+    <button class="btn ghost" id="closeDl" type="button">Batal</button>
+  </div>
+</dialog>
+
+<script>
+(function(){
+  var d=document.getElementById('dlg');
+  document.getElementById('openDl').addEventListener('click',function(){
+    if(d.showModal){d.showModal()}else{location.href='KoykoEmulatorV3.apk'}
+  });
+  document.getElementById('closeDl').addEventListener('click',function(){d.close()});
+  document.getElementById('goDl').addEventListener('click',function(){setTimeout(function(){d.close()},400)});
+  d.addEventListener('click',function(e){if(e.target===d)d.close()});
+})();
+
+(function(){
+  const fabWrap = document.getElementById('koykoFabWrap');
+  const fab = document.getElementById('koykoFab');
+  const bubbles = document.getElementById('koykoBubbles');
+  if(fab && fabWrap && bubbles){
+    fab.addEventListener('click',()=>{
+      const open = fabWrap.classList.toggle('open');
+      fab.textContent = open ? '×' : '＋';
+      fab.setAttribute('aria-expanded',String(open));
+      bubbles.setAttribute('aria-hidden',String(!open));
+    });
+    bubbles.querySelectorAll('a').forEach(link=>link.addEventListener('click',()=>{
+      fabWrap.classList.remove('open');
+      fab.textContent='＋';
+      fab.setAttribute('aria-expanded','false');
+      bubbles.setAttribute('aria-hidden','true');
+    }));
+  }
+
+  const grid = document.getElementById('ps1Grid');
+  const search = document.getElementById('ps1Search');
+  const sort = document.getElementById('ps1Sort');
+  const form = document.getElementById('ps1AdminForm');
+  const gameFile = document.getElementById('adminGameFile');
+  const sizeField = document.getElementById('adminGameSize');
+  const filenameField = document.getElementById('adminGameFilename');
+  const adminList = document.getElementById('ps1AdminList');
+  const DB_NAME = 'KoykoPS1Library';
+  let db;
+
+  function formatSize(bytes){
+    if(bytes < 1024*1024) return (bytes/1024).toFixed(1)+' KB';
+    return (bytes/(1024*1024)).toFixed(2)+' MB';
+  }
+  function openDB(){
+    return new Promise((resolve,reject)=>{
+      const request=indexedDB.open(DB_NAME,1);
+      request.onupgradeneeded=()=>request.result.createObjectStore('games',{keyPath:'id',autoIncrement:true});
+      request.onsuccess=()=>{db=request.result;resolve(db)};
+      request.onerror=()=>reject(request.error);
+    });
+  }
+  function allGames(){
+    return new Promise((resolve,reject)=>{
+      const req=db.transaction('games','readonly').objectStore('games').getAll();
+      req.onsuccess=()=>resolve(req.result);
+      req.onerror=()=>reject(req.error);
+    });
+  }
+  function saveGame(game){
+    return new Promise((resolve,reject)=>{
+      const req=db.transaction('games','readwrite').objectStore('games').add(game);
+      req.onsuccess=()=>resolve(req.result);
+      req.onerror=()=>reject(req.error);
+    });
+  }
+  function deleteGame(id){
+    return new Promise((resolve,reject)=>{
+      const req=db.transaction('games','readwrite').objectStore('games').delete(id);
+      req.onsuccess=()=>resolve();
+      req.onerror=()=>reject(req.error);
+    });
+  }
+  async function renderGames(){
+    if(!grid || !db) return;
+    const term=(search?.value||'').trim().toLowerCase();
+    const order=sort?.value||'name';
+    const games=await allGames();
+    const items=games.filter(g=>g.name.toLowerCase().includes(term)).sort((a,b)=>order==='size'?a.file.size-b.file.size:a.name.localeCompare(b.name));
+    grid.replaceChildren();
+    if(!items.length){
+      const empty=document.createElement('div');empty.className='ps1-empty';
+      empty.textContent=games.length?'Game tidak ditemukan. Coba kata kunci lain.':'Belum ada game di katalog. Admin dapat menambahkan file yang memiliki izin distribusi.';
+      grid.appendChild(empty);return;
+    }
+    items.forEach(game=>{
+      const card=document.createElement('article');card.className='ps1-card';
+      const img=document.createElement('img');img.src=URL.createObjectURL(game.cover);img.alt='Cover '+game.name;img.loading='lazy';
+      const info=document.createElement('div');info.className='ps1-card-info';
+      const title=document.createElement('h3');title.textContent=game.name;
+      const meta=document.createElement('p');meta.textContent='Konsol: '+(game.console||'PS1')+' · Ukuran: '+formatSize(game.file.size)+' · File: '+game.file.name;
+      const link=document.createElement('a');link.className='ps1-download';link.href=URL.createObjectURL(game.file);link.download=game.file.name;link.textContent='Unduh';
+      info.append(title,meta,link);card.append(img,info);grid.appendChild(card);
+    });
+    renderAdminList(games);
+  }
+  function renderAdminList(games){
+    if(!adminList)return;adminList.replaceChildren();
+    if(!games.length){adminList.textContent='Belum ada game yang diunggah.';return;}
+    games.forEach(game=>{
+      const row=document.createElement('div');row.className='admin-item';
+      const label=document.createElement('span');label.textContent=game.name+' — '+game.file.name;
+      const del=document.createElement('button');del.type='button';del.textContent='Hapus';
+      del.addEventListener('click',async()=>{if(confirm('Hapus '+game.name+' dari katalog browser ini?')){await deleteGame(game.id);renderGames()}});
+      row.append(label,del);adminList.appendChild(row);
+    });
+  }
+  gameFile?.addEventListener('change',()=>{
+    const file=gameFile.files?.[0];sizeField.value=file?formatSize(file.size):'';filenameField.value=file?file.name:'';
+  });
+  form?.addEventListener('submit',async event=>{
+    event.preventDefault();
+    const name=document.getElementById('adminGameName').value.trim();
+    const cover=document.getElementById('adminGameCover').files?.[0];
+    const file=gameFile.files?.[0];
+    if(!name||!cover||!file)return;
+    if(!cover.type.startsWith('image/')){alert('Pilih file gambar untuk cover.');return}
+    try{
+      const konsol=document.getElementById('adminGameConsole').value;
+      await saveGame({name,cover,file,console:konsol,createdAt:Date.now()});
+      form.reset();sizeField.value='';filenameField.value='';await renderGames();alert('Game tersimpan di browser ini.');
+    }catch(error){alert('Gagal menyimpan. Penyimpanan browser mungkin penuh.');}
+  });
+  search?.addEventListener('input',renderGames);
+  sort?.addEventListener('change',renderGames);
+  openDB().then(renderGames).catch(()=>{if(grid)grid.textContent='Browser tidak mendukung penyimpanan katalog.'});
+})();
+
+</script>
+
+<div class="bubble-picker" id="bubPicker">
+  <div class="bp-panel" id="bpPanel">
+    <b>Gaya gelembung</b>
+    <div class="bp-opts" role="group" aria-label="Gaya gelembung">
+      <button type="button" data-m="putar" class="on">Putar 3D</button>
+      <button type="button" data-m="naik">Naik</button>
+      <button type="button" data-m="galaksi">Galaksi</button>
+      <button type="button" data-m="bola">Bola</button>
+      <button type="button" data-m="mati">Mati</button>
+    </div>
+    <label for="bubSpeed">Kecepatan putar</label>
+    <input type="range" id="bubSpeed" min="2" max="30" value="10">
+  </div>
+  <button class="bp-toggle" id="bpToggle" type="button" aria-expanded="false" aria-controls="bpPanel">Gelembung</button>
+</div>
+
+<script>
+(function(){
+  var cv=document.getElementById('bubbleCanvas'),ctx=cv.getContext('2d');
+  var W=0,H=0,mode='putar',speed=10,bs=[],ang=0,last=0,mx=0,my=0,tx=0,ty=0,raf=0;
+  var reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+  try{mode=localStorage.getItem('koyko-bub-mode')||mode;speed=+(localStorage.getItem('koyko-bub-speed')||speed)}catch(e){}
+  function size(){
+    var d=Math.min(window.devicePixelRatio||1,2);W=innerWidth;H=innerHeight;
+    cv.width=W*d;cv.height=H*d;ctx.setTransform(d,0,0,d,0,0);
+    if(!bs.length||bs.length!==(W<600?46:80))make();
+  }
+  function make(){
+    var n=W<600?46:80;bs=[];
+    for(var i=0;i<n;i++)bs.push({a:Math.random()*6.2832,r:Math.random(),bx:Math.random()*2-1,by:Math.random()*2-1,bz:Math.random()*2-1,s:11+Math.random()*34,h:190+Math.random()*70,p:Math.random()*6.2832,sp:.5+Math.random()*.9,y0:Math.random()*2});
+  }
+  function pos(b,t){
+    var x,y,z,c,s2,ca=Math.cos(ang),sa=Math.sin(ang);
+    if(mode==='putar'){
+      x=b.bx*ca+b.bz*sa;z=-b.bx*sa+b.bz*ca;y=b.by+Math.sin(t*.8*b.sp+b.p)*.05;
+    }else if(mode==='naik'){
+      var a2=ang*.15,c2=Math.cos(a2),s3=Math.sin(a2);
+      var bx=b.bx+Math.sin(t*.7*b.sp+b.p)*.07;
+      x=bx*c2+b.bz*s3;z=-bx*s3+b.bz*c2;
+      y=1.15-((t*.06*b.sp+b.y0)%2.3);
+    }else if(mode==='galaksi'){
+      var rr=.12+b.r*.95,th=b.a+ang*(1.1/(rr+.25));
+      x=rr*Math.cos(th);z=rr*Math.sin(th);y=b.by*.1;
+      var tl=.95,ct=Math.cos(tl),st=Math.sin(tl);
+      var y2=y*ct-z*st,z2=y*st+z*ct;y=y2;z=z2;
+    }else{
+      var ph=Math.acos(b.by),th2=b.a+ang,rad=.9+Math.sin(t*1.2+b.p)*.03;
+      x=Math.sin(ph)*Math.cos(th2)*rad;z=Math.sin(ph)*Math.sin(th2)*rad;y=Math.cos(ph)*rad;
+    }
+    // sedikit miring mengikuti pointer
+    var cy=Math.cos(tx*.5),sy=Math.sin(tx*.5),cx=Math.cos(ty*.4),sx=Math.sin(ty*.4);
+    var x3=x*cy+z*sy,z3=-x*sy+z*cy,y3=y*cx-z3*sx,z4=y*sx+z3*cx;
+    return [x3,y3,z4];
+  }
+  function bubble(x,y,r,h,al){
+    var g=ctx.createRadialGradient(x-r*.35,y-r*.4,r*.05,x,y,r);
+    g.addColorStop(0,'hsla('+h+',100%,96%,'+(.5*al)+')');
+    g.addColorStop(.35,'hsla('+h+',100%,70%,'+(.07*al)+')');
+    g.addColorStop(.8,'hsla('+h+',100%,60%,'+(.10*al)+')');
+    g.addColorStop(1,'hsla('+h+',100%,75%,'+(.5*al)+')');
+    ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,r,0,6.2832);ctx.fill();
+    ctx.strokeStyle='hsla('+h+',100%,88%,'+(.38*al)+')';ctx.lineWidth=1;ctx.stroke();
+    ctx.fillStyle='rgba(255,255,255,'+(.6*al)+')';
+    ctx.beginPath();ctx.ellipse(x-r*.38,y-r*.42,r*.22,r*.12,-.7,0,6.2832);ctx.fill();
+    ctx.fillStyle='rgba(255,255,255,'+(.18*al)+')';
+    ctx.beginPath();ctx.arc(x+r*.4,y+r*.45,r*.09,0,6.2832);ctx.fill();
+  }
+  function render(t){
+    ctx.clearRect(0,0,W,H);
+    if(mode==='mati')return;
+    var pts=[],cxp=W/2,cyp=H/2,sx,sy;
+    if(mode==='galaksi'||mode==='bola'){sx=sy=Math.min(W,H)*.5;if(W>H)sx=sy=Math.min(W*.4,H*.6)}
+    else{sx=W*.62;sy=H*.62}
+    for(var i=0;i<bs.length;i++){var b=bs[i],p=pos(b,t);pts.push({p:p,b:b})}
+    pts.sort(function(a,b){return a.p[2]-b.p[2]});
+    for(var k=0;k<pts.length;k++){
+      var q=pts[k],z=q.p[2];if(z>1.2||z<-1.4)continue;
+      var pr=1/(1-z*.34);
+      var x=cxp+q.p[0]*sx*pr,y=cyp+q.p[1]*sy*pr,r=q.b.s*pr*(W<600?.8:1);
+      if(x<-r||x>W+r||y<-r||y>H+r)continue;
+      var al=Math.max(.15,Math.min(1,.45+.55*((z+1)/2)));
+      bubble(x,y,r,q.b.h,al);
+    }
+  }
+  function loop(ts){
+    var t=ts/1000,dt=last?Math.min(t-last,.05):0;last=t;
+    ang+=dt*speed*.03;
+    tx+=(mx-tx)*.05;ty+=(my-ty)*.05;
+    render(t);raf=requestAnimationFrame(loop);
+  }
+  function start(){
+    cancelAnimationFrame(raf);last=0;
+    if(reduce||mode==='mati'){render(0);return}
+    raf=requestAnimationFrame(loop);
+  }
+  function setMode(m){
+    mode=m;try{localStorage.setItem('koyko-bub-mode',m)}catch(e){}
+    var bt=document.querySelectorAll('.bp-opts button');
+    for(var i=0;i<bt.length;i++)bt[i].classList.toggle('on',bt[i].getAttribute('data-m')===m);
+    start();
+  }
+  window.addEventListener('resize',function(){size();render(last)});
+  document.addEventListener('visibilitychange',function(){if(document.hidden)cancelAnimationFrame(raf);else start()});
+  window.addEventListener('pointermove',function(e){mx=(e.clientX/W-.5)*2;my=(e.clientY/H-.5)*2});
+
+  // pemilih
+  var pk=document.getElementById('bubPicker'),tg=document.getElementById('bpToggle');
+  tg.addEventListener('click',function(){var o=pk.classList.toggle('open');tg.setAttribute('aria-expanded',o)});
+  document.querySelector('.bp-opts').addEventListener('click',function(e){var m=e.target.getAttribute('data-m');if(m)setMode(m)});
+  var sp=document.getElementById('bubSpeed');sp.value=speed;
+  sp.addEventListener('input',function(){speed=+sp.value;try{localStorage.setItem('koyko-bub-speed',speed)}catch(e){}});
+
+  // kartu & judul miring 3D mengikuti kursor (mouse saja)
+  var fine=window.matchMedia&&matchMedia('(hover:hover) and (pointer:fine)').matches;
+  if(fine&&!reduce){
+    var sel='.row,.dl,.dev,.ps1-card',h1=document.querySelector('h1');
+    document.addEventListener('pointermove',function(e){
+      var c=e.target.closest&&e.target.closest(sel);
+      if(c){
+        c.classList.add('tilt');var r=c.getBoundingClientRect();
+        var px=(e.clientX-r.left)/r.width-.5,py=(e.clientY-r.top)/r.height-.5;
+        c.style.transform='perspective(800px) rotateX('+(-py*7)+'deg) rotateY('+(px*9)+'deg) translateZ(0)';
+      }
+      if(h1&&e.clientY<innerHeight)h1.style.transform='perspective(900px) rotateY('+(mx*5)+'deg) rotateX('+(-my*4)+'deg)';
+    });
+    document.addEventListener('pointerout',function(e){
+      var c=e.target.closest&&e.target.closest(sel);if(c)c.style.transform='';
+    });
+  }
+  size();setMode(['putar','naik','galaksi','bola','mati'].indexOf(mode)<0?'putar':mode);
+})();
+</script>
+</body>
+</html>
